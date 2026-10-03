@@ -42,6 +42,10 @@
       <li>
         {{ patient.firstName }} {{ patient.lastName }}
         — {{ patient.dateOfBirth }}
+
+        <button type="button" (click)="deletePatient(patient.id)">
+          Delete
+        </button>
       </li>
       }
     </ul>

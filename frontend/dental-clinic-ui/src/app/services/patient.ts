@@ -20,4 +20,7 @@ export class PatientService {
   ): Observable<Patient> {
     return this.http.post<Patient>(this.apiUrl, patient);
   }
+  deletePatient(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

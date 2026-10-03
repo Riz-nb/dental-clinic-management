@@ -30,4 +30,20 @@ public class PatientsController : ControllerBase
 
         return StatusCode(StatusCodes.Status201Created, patient);
     }
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeletePatient(int id)
+    {
+        var patient = await _context.Patients.FindAsync(id);
+
+        if (patient is null)
+        {
+            return NotFound();
+        }
+
+        _context.Patients.Remove(patient);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
 }

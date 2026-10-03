@@ -75,4 +75,16 @@ export class App implements OnInit {
       }
     });
   }
+  deletePatient(id: number): void {
+    this.patientService.deletePatient(id).subscribe({
+      next: () => {
+        this.patients.update(currentPatients =>
+          currentPatients.filter(patient => patient.id !== id)
+        );
+      },
+      error: (error) => {
+        console.error('Could not delete patient', error);
+      }
+    });
+  }
 }
