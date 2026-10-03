@@ -1,9 +1,49 @@
 name: CI
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
+
+jobs:
+  backend:
+    name: Build .NET backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v7
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore backend packages
+        run: dotnet restore backend/DentalClinic.sln
+
+      - name: Build backend
+        run: dotnet build backend/DentalClinic.sln --configuration Release --no-restore
+
+  frontend:
+    name: Build Angular frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v7
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/dental-clinic-ui/package-lock.json
+
+      - name: Install frontend packages
+        run: npm ci
+        working-directory: frontend/dental-clinic-ui
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: frontend/dental-clinic-ui
