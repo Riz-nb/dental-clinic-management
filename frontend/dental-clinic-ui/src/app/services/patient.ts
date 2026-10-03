@@ -10,9 +10,14 @@ export class PatientService {
   private readonly apiUrl =
     'http://localhost:5036/api/patients';
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   getPatients(): Observable<Patient[]> {
     return this.http.get<Patient[]>(this.apiUrl);
+  }
+  createPatient(
+    patient: Omit<Patient, 'id'>
+  ): Observable<Patient> {
+    return this.http.post<Patient>(this.apiUrl, patient);
   }
 }
