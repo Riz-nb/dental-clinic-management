@@ -1,5 +1,7 @@
+using DentalClinic.Api.Data;
 using DentalClinic.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DentalClinic.Api.Controllers;
 
@@ -7,29 +9,25 @@ namespace DentalClinic.Api.Controllers;
 [Route("api/[controller]")]
 public class PatientsController : ControllerBase
 {
-    private static readonly List<Patient> Patients = new()
+    private readonly DentalClinicContext _context;
+
+    public PatientsController(DentalClinicContext context)
     {
-        new Patient
-        {
-            Id = 1,
-            FirstName = "Sara",
-            LastName = "Wilson",
-            DateOfBirth = new DateOnly(1995, 4, 12),
-            PhoneNumber = "555-0101"
-        },
-        new Patient
-        {
-            Id = 2,
-            FirstName = "Daniel",
-            LastName = "Brown",
-            DateOfBirth = new DateOnly(1988, 11, 3),
-            PhoneNumber = "555-0102"
-        }
-    };
+        _context = context;
+    }
 
     [HttpGet]
-    public ActionResult<IEnumerable<Patient>> GetAll()
+    public async Task<ActionResult<List<Patient>>> GetPatients()
     {
-        return Ok(Patients);
+        return await _context.Patients.ToListAsync();
+    }
+    [HttpPost]
+    public async Task<ActionResult<Patient>> CreatePatient(Patient patient)
+    {
+        _context.Patients.Add(patient);
+
+        await _context.SaveChangesAsync();
+
+        return StatusCode(StatusCodes.Status201Created, patient);
     }
 }
